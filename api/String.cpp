@@ -85,59 +85,82 @@ String::String(char c)
 String::String(unsigned char value, unsigned char base)
 {
 	init();
-	char buf[1 + 8 * sizeof(unsigned char)];
-	utoa(value, buf, base);
-	*this = buf;
+	if (!reserve(1 + 8 * sizeof(unsigned char))) {
+		invalidate();
+		return;
+	}
+	utoa(value, buffer, base);
+	len = strlen(buffer);
 }
 
 String::String(int value, unsigned char base)
 {
 	init();
-	char buf[2 + 8 * sizeof(int)];
-	itoa(value, buf, base);
-	*this = buf;
+	if (!reserve(1 + 8 * sizeof(int))) {
+		invalidate();
+		return;
+	}
+	itoa(value, buffer, base);
+	len = strlen(buffer);
 }
 
 String::String(unsigned int value, unsigned char base)
 {
 	init();
-	char buf[1 + 8 * sizeof(unsigned int)];
-	utoa(value, buf, base);
-	*this = buf;
+	if (!reserve(1 + 8 * sizeof(unsigned int))) {
+		invalidate();
+		return;
+	}
+	utoa(value, buffer, base);
+	len = strlen(buffer);
 }
 
 String::String(long value, unsigned char base)
 {
 	init();
-	char buf[2 + 8 * sizeof(long)];
-	ltoa(value, buf, base);
-	*this = buf;
+	if (!reserve(1 + 8 * sizeof(long))) {
+		invalidate();
+		return;
+	}
+	ltoa(value, buffer, base);
+	len = strlen(buffer);
 }
 
 String::String(unsigned long value, unsigned char base)
 {
 	init();
-	char buf[1 + 8 * sizeof(unsigned long)];
-	ultoa(value, buf, base);
-	*this = buf;
+	if (!reserve(1 + 8 * sizeof(unsigned long))) {
+		invalidate();
+		return;
+	}
+	ultoa(value, buffer, base);
+	len = strlen(buffer);
 }
 
 String::String(float value, unsigned char decimalPlaces)
 {
 	static size_t const FLOAT_BUF_SIZE = FLT_MAX_10_EXP + FLT_MAX_DECIMAL_PLACES + 1 /* '-' */ + 1 /* '.' */ + 1 /* '\0' */;
 	init();
-	char buf[FLOAT_BUF_SIZE];
 	decimalPlaces = min(decimalPlaces, FLT_MAX_DECIMAL_PLACES);
-	*this = dtostrf(value, (decimalPlaces + 2), decimalPlaces, buf);
+	if (!reserve(FLOAT_BUF_SIZE - 1)) {
+		invalidate();
+		return;
+	}
+	dtostrf(value, (decimalPlaces + 2), decimalPlaces, buffer);
+	len = strlen(buffer);
 }
 
 String::String(double value, unsigned char decimalPlaces)
 {
 	static size_t const DOUBLE_BUF_SIZE = DBL_MAX_10_EXP + DBL_MAX_DECIMAL_PLACES + 1 /* '-' */ + 1 /* '.' */ + 1 /* '\0' */;
 	init();
-	char buf[DOUBLE_BUF_SIZE];
 	decimalPlaces = min(decimalPlaces, DBL_MAX_DECIMAL_PLACES);
-	*this = dtostrf(value, (decimalPlaces + 2), decimalPlaces, buf);
+	if (!reserve(DOUBLE_BUF_SIZE - 1)) {
+		invalidate();
+		return;
+	}
+	dtostrf(value, (decimalPlaces + 2), decimalPlaces, buffer);
+	len = strlen(buffer);
 }
 
 String::~String()
@@ -293,51 +316,58 @@ bool String::concat(char c)
 
 bool String::concat(unsigned char num)
 {
-	char buf[1 + 3 * sizeof(unsigned char)];
-	itoa(num, buf, 10);
-	return concat(buf);
+	if (!reserve(len + 1 + 8 * sizeof(unsigned char))) return false;
+	itoa(num, buffer + len, 10);
+	len += strlen(buffer + len);
+	return true;
 }
 
 bool String::concat(int num)
 {
-	char buf[2 + 3 * sizeof(int)];
-	itoa(num, buf, 10);
-	return concat(buf);
+	if (!reserve(len + 2 + 8 * sizeof(int))) return false;
+	itoa(num, buffer + len, 10);
+	len += strlen(buffer + len);
+	return true;
 }
 
 bool String::concat(unsigned int num)
 {
-	char buf[1 + 3 * sizeof(unsigned int)];
-	utoa(num, buf, 10);
-	return concat(buf);
+	if (!reserve(len + 1 + 8 * sizeof(unsigned int))) return false;
+	utoa(num, buffer + len, 10);
+	len += strlen(buffer + len);
+	return true;
 }
 
 bool String::concat(long num)
 {
-	char buf[2 + 3 * sizeof(long)];
-	ltoa(num, buf, 10);
-	return concat(buf);
+	if (!reserve(len + 2 + 8 * sizeof(long))) return false;
+	ltoa(num, buffer + len, 10);
+	len += strlen(buffer + len);
+	return true;
 }
 
 bool String::concat(unsigned long num)
 {
-	char buf[1 + 3 * sizeof(unsigned long)];
-	ultoa(num, buf, 10);
-	return concat(buf);
+	if (!reserve(len + 1 + 8 * sizeof(unsigned long))) return false;
+	ultoa(num, buffer + len, 10);
+	len += strlen(buffer + len);
+	return true;
 }
 
 bool String::concat(float num)
 {
-	char buf[20];
-	char* string = dtostrf(num, 4, 2, buf);
-	return concat(string);
+	if (!reserve(len + FLT_MAX_10_EXP + FLT_MAX_DECIMAL_PLACES + 1 /* '-' */ + 1 /* '.' */)) return false;
+	dtostrf(num, 4, 2, buffer + len);
+	len += strlen(buffer + len);
+	return true;
 }
 
 bool String::concat(double num)
 {
-	char buf[20];
-	char* string = dtostrf(num, 4, 2, buf);
-	return concat(string);
+	if (!reserve(len + DBL_MAX_10_EXP + DBL_MAX_DECIMAL_PLACES + 1 /* '-' */ + 1 /* '.' */)) return false;
+	dtostrf(num, 4, 2, buffer + len);
+	len += strlen(buffer + len);
+	return true;
 }
 
 bool String::concat(const __FlashStringHelper * str)
