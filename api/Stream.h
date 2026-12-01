@@ -103,6 +103,15 @@ class Stream : public Print
   size_t readBytesUntil( char terminator, uint8_t *buffer, size_t length) { return readBytesUntil(terminator, (char *)buffer, length); }
   // terminates if length characters have been read, timeout, or if the terminator character  detected
   // returns the number of characters placed in the buffer (0 means no valid data found)
+  int readln(char *buffer, int length); // read a line of text from stream into buffer
+  // terminates on line feed ('\n'), carriage return ('\r') characters are ignored,
+  // so both Unix (LF) and Windows (CRLF) text files can be read line by line
+  // terminates if length-1 characters have been read, timeout (see setTimeout), or if a line feed is detected
+  // the buffer is always null terminated, at most length-1 characters are stored
+  // so that there is always room for the null terminator
+  // returns the number of characters placed in the buffer, not including the null terminator
+  // (-1 if timeout occurred before a line feed was detected, 0 means an empty line was read)
+  // note that characters read before a timeout are still placed in the buffer
 
   // Arduino String functions to be added here
   String readString();
