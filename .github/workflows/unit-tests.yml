@@ -31,7 +31,8 @@ jobs:
         with:
           source-path: test
           build-path: test/build
-          runtime-path: test/build/bin/test-ArduinoCore-API
+          runtime-paths: |
+            - test/build/bin/test-ArduinoCore-API
           coverage-exclude-paths: |
             - '*/test/*'
             - '/usr/*'
