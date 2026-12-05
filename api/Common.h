@@ -102,6 +102,8 @@ void initVariant(void);
 
 #ifndef HOST
 int atexit(void (*func)()) __attribute__((weak));
+// GCC 15 rejects declaring main with a linkage specification (-Wpedantic);
+// silence that diagnostic for this declaration only. The weak attribute stays.
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 int main() __attribute__((weak));
