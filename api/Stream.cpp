@@ -231,6 +231,39 @@ size_t Stream::readBytesUntil(char terminator, char *buffer, size_t length)
   return index; // return number of characters, not including null terminator
 }
 
+// read a line of text from stream into buffer
+// terminates on line feed ('\n'), carriage return ('\r') characters are ignored,
+// so both Unix (LF) and Windows (CRLF) text files can be read line by line
+// terminates if length-1 characters have been read, timeout (see setTimeout), or if a line feed is detected
+// the buffer is always null terminated, at most length-1 characters are stored
+// so that there is always room for the null terminator
+// returns the number of characters placed in the buffer, not including the null terminator
+// (-1 if timeout occurred before a line feed was detected, 0 means an empty line was read)
+// note that characters read before a timeout are still placed in the buffer
+int Stream::readln(char *buffer, int length)
+{
+  if (length <= 0)
+    return -1;
+  int index = 0;
+  int c = 0;
+  while (index < length - 1) {
+    c = timedRead();
+    if (c < 0 || c == '\n') {
+      break;
+    }
+    if (c != '\r') {
+      *buffer++ = (char)c;
+      index++;
+    }
+  }
+  *buffer = '\0';
+  if (c < 0) {
+    return -1;
+  } else {
+    return index;  // return number of characters, not including null terminator
+  }
+}
+
 String Stream::readString()
 {
   String ret;
