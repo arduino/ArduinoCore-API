@@ -39,7 +39,7 @@ jobs:
 
       # See: https://github.com/codecov/codecov-action/blob/master/README.md
       - name: Code coverage
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ${{ env.COVERAGE_DATA_PATH }}
