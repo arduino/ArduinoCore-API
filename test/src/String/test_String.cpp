@@ -162,3 +162,12 @@ TEST_CASE ("Testing String(String &&) with move(String &rhs) from larger to smal
   str = static_cast<arduino::String&&>(str1);
   REQUIRE(str == "Arduino");
 }
+
+TEST_CASE ("Testing numeric String constructors with invalid base", "[String-Ctor-17]")
+{
+  REQUIRE(arduino::String(static_cast<unsigned char>(10), 1) == "");
+  REQUIRE(arduino::String(10, 37) == "");
+  REQUIRE(arduino::String(10U, 1) == "");
+  REQUIRE(arduino::String(10L, 37) == "");
+  REQUIRE(arduino::String(10UL, 1) == "");
+}
